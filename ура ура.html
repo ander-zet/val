@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Я тебя вижу.</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            font-family: sans-serif;
+            background-color: #f0f0f0;
+            transition: background 1s ease; /* Плавная смена фона */
+            overflow: hidden;
+        }
+
+        #main-text { 
+            font-size: 24px; 
+            margin-bottom: 20px; 
+            text-align: center;
+            transition: color 0.5s ease;
+        }
+        
+        #image-container img {
+            width: 300px;
+            height: auto;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .btn-container { 
+            display: flex; 
+            gap: 20px; 
+            align-items: center; 
+            position: relative;
+            z-index: 2;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease; 
+            border: none;
+            border-radius: 5px;
+            background-color: #ff4d6d;
+            color: white;
+        }
+
+        /* Стили для модального окна */
+        #modal {
+            display: none;
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 20px;
+            background: white;
+            box-shadow: 0 0 15px rgba(0,0,0,0.3);
+            z-index: 100;
+            text-align: center;
+            border-radius: 10px;
+            color: black;
+        }
+        
+        #overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 50;
+        }
+
+        /* Эффект сердечек */
+        .heart {
+            position: absolute;
+            color: #ff4d6d;
+            font-size: 20px;
+            user-select: none;
+            pointer-events: none;
+            animation: moveUp 3s linear forwards;
+            z-index: 1;
+        }
+
+        @keyframes moveUp {
+            0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1 id="main-text">Ты будешь моей валентинкой?</h1>
+    
+    <div id="image-container">
+        <img id="main-img" src="https://i.pinimg.com/736x/e2/ce/83/e2ce8392f128140e04edc247977a5883.jpg" alt="Картинка">
+    </div>
+
+    <div class="btn-container">
+        <button id="left-btn">Да.</button>
+        <button id="right-btn">Нет.</button>
+    </div>
+
+    <div id="overlay"></div>
+    <div id="modal">
+        <p>Пожалуйста.</p>
+        <button onclick="closeModal()" style="background: #007bff;">OK</button>
+    </div>
+
+    <audio id="sound-win" src="undertale_047. Ooo.mp3"></audio>
+    <audio id="sound-final" src="undertale_006. Uwa!! So Temperate.mp3"></audio>
+
+    <script>
+        let clickCount = 0;
+        let leftScale = 1;
+        let rightScale = 1;
+
+        const phrases = ["Точно нет?", "Ты не туда жмёшь-", "Уверена?", ">:3", "я закажу догс", "мгм..", "НУ ПЖ", "Нажми чут чут левее", "..............", "79~"];
+
+        const leftBtn = document.getElementById('left-btn');
+        const rightBtn = document.getElementById('right-btn');
+        const mainText = document.getElementById('main-text');
+        const mainImg = document.getElementById('main-img');
+        const modal = document.getElementById('modal');
+        const overlay = document.getElementById('overlay');
+        const winSound = document.getElementById('sound-win');
+        const finalSound = document.getElementById('sound-final');
+
+        rightBtn.onclick = () => {
+            if (clickCount < 10) {
+                rightBtn.innerText = phrases[clickCount] || "Нет.";
+                clickCount++;
+                leftScale += 0.2;
+                rightScale -= 0.08;
+                leftBtn.style.transform = `scale(${leftScale})`;
+                rightBtn.style.transform = `scale(${rightScale})`;
+
+                if (clickCount === 10) {
+                    // Твоё условие: черный фон и красный текст
+                    document.body.style.backgroundColor = "black";
+                    mainText.style.color = "red";
+                    
+                    mainImg.src = "https://i.pinimg.com/736x/0a/ce/d8/0aced8b42edd7c6d9664c8b02df05fe1.jpg";
+                    winSound.play();
+                    modal.style.display = 'block';
+                    overlay.style.display = 'block';
+                }
+            }
+        };
+
+        function closeModal() {
+            modal.style.display = 'none';
+            overlay.style.display = 'none';
+            rightBtn.style.display = 'none'; 
+            leftBtn.style.transform = 'scale(3)'; 
+            leftBtn.innerText = "ДА";
+        }
+
+        // Функция для создания сердечек
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = (Math.random() * 2 + 3) + 's';
+            document.body.appendChild(heart);
+            
+            setTimeout(() => { heart.remove(); }, 5000);
+        }
+
+        leftBtn.onclick = () => {
+            finalSound.play();
+            // Твоё условие: текст становится зеленым
+            mainText.innerText = "Уря <3";
+            mainText.style.color = "#28a745"; 
+            
+            mainImg.src = "https://i.pinimg.com/736x/f3/98/a3/f398a3f79e2cc2c1b4451fa392e4f6e3.jpg";
+            leftBtn.style.display = 'none';
+            rightBtn.style.display = 'none';
+
+            // Запускаем дождь из сердечек
+            setInterval(createHeart, 300);
+            
+            // Если фон был черным, можно вернуть светлый или оставить для контраста
+            document.body.style.backgroundColor = "#fffdfc"; 
+        };
+    </script>
+</body>
+</html>
